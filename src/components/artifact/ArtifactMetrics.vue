@@ -31,10 +31,15 @@ const props = defineProps({ artifact: Object })
       <q-icon name="commit" class="q-mx-xs" />
       {{ artifact.versions.length }}
     </div>
-    <div class="row items-center" v-if="artifact.linked_artifacts.length > 0">
+    <div class="row items-center" v-if="artifact.computed.collection.length > 0">
       <q-tooltip> Linked Artifacts </q-tooltip>
       <q-icon name="link" class="q-mx-xs" />
-      {{ artifact.linked_artifacts.length }}
+      {{ artifact.computed.collection.length }}
+    </div>
+    <div class="row items-center" v-if="artifact.computed.basedOnThis.length > 0">
+      <q-tooltip> Artifacts based on this one </q-tooltip>
+      <q-icon name="fork_right" class="q-mx-xs" />
+      {{ artifact.computed.basedOnThis.length }}
     </div>
     <div>
       <div class="q-ml-lg">
