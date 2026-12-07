@@ -45,6 +45,8 @@ const state = reactive({
   availableTags: [],
   // local linked artifacts view: array of { relation, linked_artifact, artifact }
   linked_list: [],
+  // links to the artifacts this one is based on, which aren't ordered
+  basedOn: [],
   // linked-artifact filter state (used by TagFilter)
   selectedTags: [],
   selectedBadges: [],
@@ -86,10 +88,13 @@ function makeEditableArtifact(raw) {
 function resetForm(raw) {
   state.originalArtifact = raw
   state.artifact = makeEditableArtifact(raw)
-  state.linked_list = state.artifact.linked_artifacts.map((link, index) => ({
-    ...link,
-    order: index,
-  }))
+  state.linked_list = state.artifact.linked_artifacts
+    .filter((link) => link.relation !== 'based_on')
+    .map((link, index) => ({
+      ...link,
+      order: index,
+    }))
+  state.basedOn = raw.computed.basedOn.map((link) => ({ ...link }))
 }
 
 onMounted(async () => {
@@ -311,9 +316,17 @@ const copyTroviJson = () =>
 const relatedDialog = ref(false)
 const linkSearch = ref('')
 
+// An artifact can only be linked to another once
+const linkableArtifacts = (links) => {
+  const linked = new Set(links.map((link) => link.linked_artifact))
+  return (artifactsStore.artifacts || []).filter(
+    (a) => a.uuid !== state.artifact?.uuid && !linked.has(a.uuid),
+  )
+}
+
 const filteredCandidates = computed(() => {
-  // Start from all artifacts except the one being edited
-  const candidates = (artifactsStore.artifacts || []).filter((a) => a.uuid !== state.artifact?.uuid)
+  // Start from all artifacts except the one being edited, and those it's based on
+  const candidates = linkableArtifacts(state.basedOn)
 
   // Use the shared filterArtifacts util; combine TagFilter's search (bound to linkSearch)
   const filtered = filterArtifacts(candidates, {
@@ -330,10 +343,21 @@ const filteredCandidates = computed(() => {
   return filtered
 })
 
+/* --------- Based on ---------- */
+const basedOnSearch = ref('')
+
+const basedOnOptions = computed(() =>
+  filterArtifacts(linkableArtifacts(state.linked_list), { searchText: basedOnSearch.value }).map(
+    (a) => ({ relation: 'based_on', linked_artifact: a.uuid, linked_title: a.title }),
+  ),
+)
+
+const filterBasedOn = (search, update) => update(() => (basedOnSearch.value = search))
+
 // initialize selection state from existing linked_artifacts
 const initSelectionFromLinks = () => {
   const linkedArtifactUUIDs = new Set()
-  for (const link of state.artifact.linked_artifacts) {
+  for (const link of state.linked_list) {
     linkedArtifactUUIDs.add(link.linked_artifact)
   }
   artifactsStore.artifacts.forEach((a) => {
@@ -534,9 +558,15 @@ const deleteVersion = (index) => {
 // The API returns every link with order 0, so compare positions instead
 const linkKey = (link) => `${link.linked_artifact} ${link.relation || 'collection'}`
 
+const sortedLinkKeys = (links) => links.map(linkKey).sort().join()
+
 const linksChanged = () =>
   state.linked_list.map(linkKey).join() !==
-  state.originalArtifact.linked_artifacts.map(linkKey).join()
+    state.originalArtifact.linked_artifacts
+      .filter((link) => link.relation !== 'based_on')
+      .map(linkKey)
+      .join() ||
+  sortedLinkKeys(state.basedOn) !== sortedLinkKeys(state.originalArtifact.computed.basedOn)
 
 /* --------- Sections ---------- */
 const SECTIONS = [
@@ -586,7 +616,8 @@ const saveChanges = async () => {
     const saved =
       (!patch.length || (await artifactsStore.updateArtifactMetadata(uuid, patch))) &&
       (!rolesChanged || (await artifactsStore.updateArtifactRoles(uuid, added, removed))) &&
-      (!linksChanged() || (await artifactsStore.updateArtifactLinks(uuid, state.linked_list)))
+      (!linksChanged() ||
+        (await artifactsStore.updateArtifactLinks(uuid, [...state.linked_list, ...state.basedOn])))
     // The store caches artifacts, and role changes don't return the updated one
     delete artifactsStore.artifactDetails[uuid]
     const fresh = await artifactsStore.fetchArtifactById(uuid)
@@ -1170,6 +1201,22 @@ const reimportArtifact = () => {
                     </div>
                   </template>
                 </draggable>
+                <q-select
+                  v-model="state.basedOn"
+                  :options="basedOnOptions"
+                  option-value="linked_artifact"
+                  option-label="linked_title"
+                  label="Based on"
+                  hint="Artifacts this one builds on, so their authors are credited"
+                  multiple
+                  use-chips
+                  use-input
+                  input-debounce="0"
+                  :loading="state.loadingLinkOptions"
+                  @filter="filterBasedOn"
+                  dense
+                  class="q-mt-md"
+                />
               </q-card>
 
               <!-- Danger Zone -->

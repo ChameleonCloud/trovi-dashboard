@@ -100,6 +100,12 @@ function processArtifact(store, artifact) {
     return `${import.meta.env.VITE_CHAMELEON_PORTAL_URL}/experiment/share/${artifact.uuid}/request`
   }
 
+  const byRelation = (links, relation) => links.filter((link) => link.relation === relation)
+  artifact.computed.collection = byRelation(artifact.linked_artifacts, 'collection')
+  artifact.computed.collectedIn = byRelation(artifact.linked_from, 'collection')
+  artifact.computed.basedOn = byRelation(artifact.linked_artifacts, 'based_on')
+  artifact.computed.basedOnThis = byRelation(artifact.linked_from, 'based_on')
+
   let v = artifact.versions.find((version) => {
     return version.contents.urn.includes('github.com')
   })

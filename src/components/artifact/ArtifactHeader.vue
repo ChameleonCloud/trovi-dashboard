@@ -5,9 +5,21 @@ const props = defineProps({ artifact: Object })
 
 <template>
   <div class="row items-center justify-between q-mb-md q-my-sm">
-    <h1 class="text-h3 text-primary q-mr-sm">
-      {{ artifact.title }}
-    </h1>
+    <div class="q-mr-sm">
+      <h1 class="text-h3 text-primary">
+        {{ artifact.title }}
+      </h1>
+      <div v-if="artifact.computed.basedOn.length > 0" class="text-body2 text-grey-7">
+        <q-icon name="fork_right" />
+        Based on
+        <template v-for="(link, index) in artifact.computed.basedOn" :key="link.linked_artifact">
+          <span v-if="index > 0">, </span>
+          <router-link :to="`/artifacts/${link.linked_artifact}`">{{
+            link.linked_title
+          }}</router-link>
+        </template>
+      </div>
+    </div>
 
     <div class="row items-center q-gutter-sm">
       <span v-if="artifact.visibility === 'private' && !artifact.computed.hasDoi">

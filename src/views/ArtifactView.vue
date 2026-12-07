@@ -131,7 +131,16 @@ const launchVersionSlug = computed(() => {
                 :version_slug="state.selectedVersion?.slug"
                 :goLatestView="goLatestView"
               />
-              <ArtifactLinksFrom :artifact="state.artifact" />
+              <ArtifactLinksFrom
+                :artifact="state.artifact"
+                :links="state.artifact.computed.collectedIn"
+                title="Related to:"
+              />
+              <ArtifactLinksFrom
+                :artifact="state.artifact"
+                :links="state.artifact.computed.basedOnThis"
+                title="Based on this:"
+              />
               <ArtifactCitation :artifact="state.artifact" :version="state.selectedVersion" />
             </aside>
           </div>

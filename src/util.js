@@ -105,7 +105,7 @@ export function filterArtifacts(artifacts = [], options = {}) {
     .filter((a) => !filterOwned || (a.computed && a.computed.canEdit && a.computed.canEdit()))
     .filter((a) => !filterPublic || a.visibility === 'public' || (a.computed && a.computed.hasDoi))
     .filter((a) => !filterDoi || (a.computed && a.computed.hasDoi))
-    .filter((a) => !filterCollection || (a.linked_artifacts && a.linked_artifacts.length > 0))
+    .filter((a) => !filterCollection || a.computed?.collection.length > 0)
     .filter((a) => !filterVideo || a.videos?.length > 0)
     .filter((a) => !filterVerified || a.computed?.summedMetrics.verified_count > 0)
 }
