@@ -2,6 +2,7 @@
 import MainSection from '@/components/MainSection.vue'
 import ArtifactHeader from '@/components/artifact/ArtifactHeader.vue'
 import ArtifactAbout from '@/components/artifact/ArtifactAbout.vue'
+import ArtifactContents from '@/components/artifact/ArtifactContents.vue'
 import ArtifactAuthors from '@/components/artifact/ArtifactAuthors.vue'
 import ArtifactCitation from '@/components/artifact/ArtifactCitation.vue'
 import ArtifactVersions from '@/components/artifact/ArtifactVersions.vue'
@@ -119,6 +120,12 @@ const launchVersionSlug = computed(() => {
 
             <aside class="col">
               <Launch :artifact="state.artifact" :version_slug="launchVersionSlug" />
+              <ArtifactContents
+                v-if="launchVersionSlug"
+                :key="launchVersionSlug"
+                :artifact="state.artifact"
+                :version_slug="launchVersionSlug"
+              />
               <ArtifactVerification
                 :artifact="state.artifact"
                 :version_slug="launchVersionSlug"

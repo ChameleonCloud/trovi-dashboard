@@ -32,7 +32,7 @@ const launchOptions = computed(() =>
 
 <template>
   <div v-if="version_slug">
-    <h2 class="text-h6 text-primary">Content</h2>
+    <h2 class="text-h6 text-primary">Launch</h2>
 
     <div v-for="option in launchOptions" :key="option.index" class="q-mb-sm">
       <q-btn
@@ -54,17 +54,6 @@ const launchOptions = computed(() =>
       This version has no launch options.
     </p>
 
-    <div class="q-mb-sm">
-      <q-btn
-        color="primary"
-        label="Download Archive"
-        :href="artifact.computed.get_chameleon_download_url(version_slug, sharingKey)"
-        v-if="artifact.computed.github_url"
-        target="_blank"
-        class="full-width"
-      />
-    </div>
-
     <div v-if="artifact.reproducibility.enable_requests" class="q-mb-sm">
       <q-btn
         color="primary"
@@ -73,26 +62,6 @@ const launchOptions = computed(() =>
         target="_blank"
         class="full-width"
       />
-    </div>
-
-    <div v-if="artifact.computed.github_url" class="q-mb-sm">
-      <q-btn
-        color="primary"
-        label="View on GitHub"
-        :href="artifact.computed.github_url"
-        target="_blank"
-        class="full-width q-mb-sm"
-      />
-
-      <div class="rounded-borders q-pa-sm code">
-        <code>
-          <pre>
-git clone {{ artifact.computed.github_url }}
-# cd into the created directory git checkout
-{{ artifact.computed.git_ref }}</pre
-          >
-        </code>
-      </div>
     </div>
   </div>
 </template>

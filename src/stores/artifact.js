@@ -339,6 +339,24 @@ export const useArtifactsStore = defineStore('artifacts', {
       }
       return this.artifactDetails[uuid]
     },
+    // The version's file listing and AI-written description. Its status is
+    // "pending" while Trovi builds it, and "unavailable" if the contents can't be read.
+    async fetchVersionSummary(uuid, slug, sharing_key) {
+      const token = await this.authStore.getTroviToken()
+      const params = { ...(token && { access_token: token }), ...(sharing_key && { sharing_key }) }
+      const res = await axios.get(`/artifacts/${uuid}/versions/${slug}/summary/`, { params })
+      return res.data
+    },
+    // Lets authors mark the version's AI summary inaccurate, which hides it from everyone
+    async setVersionSummaryRejected(uuid, slug, rejected) {
+      const url = `/artifacts/${uuid}/versions/${slug}/summary/rejection/`
+      return sendCommentRequest(this, rejected ? 'put' : 'delete', url)
+    },
+    // Has the version's AI summary written, which private artifacts only get when asked
+    async requestVersionSummaryDescription(uuid, slug) {
+      const url = `/artifacts/${uuid}/versions/${slug}/summary/description/`
+      return sendCommentRequest(this, 'post', url)
+    },
     async fetchTags() {
       if (this.tags.length > 0) {
         return
