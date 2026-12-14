@@ -141,19 +141,32 @@ const nodes = computed(() => {
   return root.children
 })
 
+// The repo and ref come from the author's URN, so they're quoted before being copied
+// into someone's shell
+const shellQuote = (s) => (/^[\w@%+=:,./-]+$/.test(s) ? s : `'${s.replace(/'/g, `'\\''`)}'`)
+
 const cloneCommands = computed(() => {
   const { github_url, github_repo, git_ref } = props.artifact.computed
-  const commands = [`git clone ${github_url}`]
-  if (git_ref) commands.push(`cd ${github_repo.split('/').pop()}`, `git checkout ${git_ref}`)
+  const commands = [`git clone ${shellQuote(github_url)}`]
+  if (git_ref)
+    commands.push(
+      `cd ${shellQuote(github_repo.split('/').pop())}`,
+      `git checkout ${shellQuote(git_ref)}`,
+    )
   return commands.join('\n')
 })
 
-// Trovi only has a download link for contents in these storage backends
-const downloadable = computed(() =>
-  /^urn:trovi:contents:(chameleon|git|zenodo|http):/.test(
-    props.artifact.versions.find((v) => v.slug === props.version_slug)?.contents.urn,
-  ),
-)
+// Trovi only has a download link for archives it stores, git repos on GitHub and GitLab,
+// and archive URLs. http contents without setups are External listings of a web page.
+const downloadable = computed(() => {
+  const version = props.artifact.versions.find((v) => v.slug === props.version_slug)
+  const urn = version?.contents.urn
+  return (
+    /^urn:trovi:contents:(chameleon|zenodo):/.test(urn) ||
+    /^urn:trovi:contents:git:(https|git):\/\/(github|gitlab)\.com\//.test(urn) ||
+    (/^urn:trovi:contents:http:/.test(urn) && version.environment_setup?.length > 0)
+  )
+})
 
 function copyClone() {
   copyToClipboard(cloneCommands.value).then(() => {
