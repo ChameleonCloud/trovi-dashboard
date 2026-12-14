@@ -148,6 +148,13 @@ const cloneCommands = computed(() => {
   return commands.join('\n')
 })
 
+// Trovi only has a download link for contents in these storage backends
+const downloadable = computed(() =>
+  /^urn:trovi:contents:(chameleon|git|zenodo|http):/.test(
+    props.artifact.versions.find((v) => v.slug === props.version_slug)?.contents.urn,
+  ),
+)
+
 function copyClone() {
   copyToClipboard(cloneCommands.value).then(() => {
     state.copied = true
@@ -157,7 +164,7 @@ function copyClone() {
 </script>
 
 <template>
-  <div v-if="visible || artifact.computed.github_url" class="q-mb-md">
+  <div v-if="visible || downloadable || artifact.computed.github_url" class="q-mb-md">
     <h2 class="text-h6 text-primary">What's Inside</h2>
 
     <template v-if="state.summary?.status === 'pending'">
@@ -277,49 +284,55 @@ function copyClone() {
       </q-expansion-item>
     </template>
 
-    <template v-if="artifact.computed.github_url">
-      <q-expansion-item dense icon="terminal" label="Clone with Git">
-        <div class="relative-position">
-          <pre
-            class="code q-ma-none"
-            style="white-space: pre-wrap; overflow-wrap: anywhere; padding-right: 40px"
-            >{{ cloneCommands }}</pre>
-          <q-btn
-            flat
-            dense
-            round
-            size="sm"
-            class="absolute-top-right q-ma-xs"
-            :icon="state.copied ? 'check' : 'content_copy'"
-            @click="copyClone"
-          >
-            <q-tooltip>{{ state.copied ? 'Copied' : 'Copy' }}</q-tooltip>
-          </q-btn>
-        </div>
-      </q-expansion-item>
-
-      <div class="row no-wrap q-gutter-sm q-mt-xs">
+    <q-expansion-item
+      v-if="artifact.computed.github_url"
+      dense
+      icon="terminal"
+      label="Clone with Git"
+    >
+      <div class="relative-position">
+        <pre
+          class="code q-ma-none"
+          style="white-space: pre-wrap; overflow-wrap: anywhere; padding-right: 40px"
+          >{{ cloneCommands }}</pre>
         <q-btn
-          outline
-          color="primary"
-          icon="download"
-          label="Download"
-          :href="
-            artifact.computed.get_chameleon_download_url(version_slug, route.query.sharing_key)
-          "
-          target="_blank"
-          class="col"
-        />
-        <q-btn
-          outline
-          color="primary"
-          :href="artifact.computed.github_url"
-          target="_blank"
-          class="col"
+          flat
+          dense
+          round
+          size="sm"
+          class="absolute-top-right q-ma-xs"
+          :icon="state.copied ? 'check' : 'content_copy'"
+          @click="copyClone"
         >
-          <i class="pi pi-github q-mr-sm" />GitHub
+          <q-tooltip>{{ state.copied ? 'Copied' : 'Copy' }}</q-tooltip>
         </q-btn>
       </div>
-    </template>
+    </q-expansion-item>
+
+    <div
+      v-if="downloadable || artifact.computed.github_url"
+      class="row no-wrap q-gutter-sm q-mt-xs"
+    >
+      <q-btn
+        v-if="downloadable"
+        outline
+        color="primary"
+        icon="download"
+        label="Download"
+        :href="artifact.computed.get_chameleon_download_url(version_slug, route.query.sharing_key)"
+        target="_blank"
+        class="col"
+      />
+      <q-btn
+        v-if="artifact.computed.github_url"
+        outline
+        color="primary"
+        :href="artifact.computed.github_url"
+        target="_blank"
+        class="col"
+      >
+        <i class="pi pi-github q-mr-sm" />GitHub
+      </q-btn>
+    </div>
   </div>
 </template>

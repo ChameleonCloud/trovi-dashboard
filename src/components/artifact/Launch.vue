@@ -28,10 +28,19 @@ const launchOptions = computed(() =>
     .map((setup, index) => ({ ...setup, index }))
     .filter((s) => s.type in LAUNCHERS && (s.type !== 'source_code' || s.arguments?.url)),
 )
+
+// Disk images and Heat templates have setups without a launch button, leaving nothing
+// to show
+const empty = computed(
+  () =>
+    !launchOptions.value.length &&
+    selectedVersion.value?.environment_setup?.length &&
+    !artifact.reproducibility.enable_requests,
+)
 </script>
 
 <template>
-  <div v-if="version_slug">
+  <div v-if="version_slug && !empty">
     <h2 class="text-h6 text-primary">Launch</h2>
 
     <div v-for="option in launchOptions" :key="option.index" class="q-mb-sm">
