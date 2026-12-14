@@ -120,6 +120,7 @@ const launchVersionSlug = computed(() => {
 
             <aside class="col">
               <Launch :artifact="state.artifact" :version_slug="launchVersionSlug" />
+              <ArtifactAuthors :authors="state.artifact.authors" />
               <ArtifactContents
                 v-if="launchVersionSlug"
                 :key="launchVersionSlug"
@@ -132,7 +133,6 @@ const launchVersionSlug = computed(() => {
                 @commented="state.commentsKey++"
               />
 
-              <ArtifactAuthors :authors="state.artifact.authors" />
               <ArtifactVersions
                 :artifact="state.artifact"
                 :version_slug="state.selectedVersion?.slug"

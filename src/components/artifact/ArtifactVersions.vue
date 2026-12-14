@@ -36,33 +36,33 @@ const safeVersions = computed(() => props.artifact?.versions || [])
           :to="`/artifacts/${artifact.uuid}/versions/${version.slug}`"
         >
           <q-item-section>
-            <div class="row">
-              <div class="col-7">
-                <div class="text-subtitle2">{{ version.slug }}</div>
-                <div class="text-caption">{{ version.created_at }}</div>
-              </div>
-              <div v-if="version.computed?.doi" class="col text-caption">
-                <a
-                  :href="version.computed.doi_url"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  @click.stop
-                >
-                  {{ version.computed.doi }}
-                </a>
-              </div>
-              <div v-else-if="version.computed?.github_compare_url" class="col text-caption">
-                <a
-                  :href="version.computed.github_compare_url"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  @click.stop
-                >
-                  <i class="pi pi-github q-mr-xs" />Compare
-                  <q-tooltip>Compare with previous version on GitHub</q-tooltip>
-                </a>
-              </div>
-            </div>
+            <div class="text-subtitle2">{{ version.slug }}</div>
+            <div class="text-caption">{{ version.created_at }}</div>
+          </q-item-section>
+          <q-item-section v-if="version.computed?.doi" side class="text-caption">
+            <a
+              :href="version.computed.doi_url"
+              target="_blank"
+              rel="noopener noreferrer"
+              @click.stop
+            >
+              {{ version.computed.doi }}
+            </a>
+          </q-item-section>
+          <q-item-section
+            v-else-if="version.computed?.github_compare_url"
+            side
+            class="text-caption"
+          >
+            <a
+              :href="version.computed.github_compare_url"
+              target="_blank"
+              rel="noopener noreferrer"
+              @click.stop
+            >
+              <i class="pi pi-github q-mr-xs" />Compare
+              <q-tooltip>Compare with previous version on GitHub</q-tooltip>
+            </a>
           </q-item-section>
         </q-item>
       </q-list>
